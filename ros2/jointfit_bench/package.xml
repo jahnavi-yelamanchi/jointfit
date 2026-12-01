@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>jointfit_bench</name>
+  <version>0.1.0</version>
+  <description>Actuator excitation + logging for jointfit, and a fake joint that steps like MuJoCo.</description>
+  <maintainer email="dev@example.com">jointfit</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <exec_depend>launch_ros</exec_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

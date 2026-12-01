@@ -1,0 +1,12 @@
+# Ground truth for the end-to-end check (ros2/check.js reads this file too).
+jointfit_fake_joint:
+  ros__parameters:
+    joint: knee
+    mode: position
+    armature: 0.06
+    damping: 0.15
+    frictionloss: 0.8
+    kp: 60.0
+    kv: 1.8
+    tau_max: 18.0
+    delay: 0.01

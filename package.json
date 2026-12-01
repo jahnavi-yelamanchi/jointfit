@@ -1,0 +1,12 @@
+{
+  "name": "jointfit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "eval": "uv run -q eval/gen.py && node eval/fit_all.js && uv run -q eval/validate.py",
+    "demo": "uv run -q eval/make_demo.py",
+    "serve": "python3 -m http.server 8000",
+    "bench": "docker build -q -f ros2/Dockerfile -t jointfit-bench . && mkdir -p ros2/out && docker run --rm -v \"$PWD/ros2/out:/out\" jointfit-bench && node ros2/check.js ros2/out/bench_train.csv"
+  }
+}

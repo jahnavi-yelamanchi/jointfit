@@ -1,0 +1,19 @@
+{
+ "mode": "position",
+ "kp": 80.0,
+ "joint": "knee",
+ "truth": {
+  "armature": 0.085,
+  "damping": 0.12,
+  "frictionloss": 1.6,
+  "kp": 80.0,
+  "kv": 2.4,
+  "tau_max": 28.0,
+  "delay": 0.012
+ },
+ "unmodeled": {
+  "cog_amp": 0.6,
+  "cog_n": 24,
+  "stribeck": 0.4
+ }
+}
