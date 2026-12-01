@@ -16,6 +16,15 @@ rng = np.random.default_rng(7)
 for kind, (t, c) in (("train", train_signal(12)), ("heldout", heldout_signal(8, rng))):
     out = mj.simulate(P, "position", t, c * 0.5, UN)
     q = np.round((out[:, 1] + rng.normal(0, 2e-4, len(t))) / ENC) * ENC
-    write(EX / f"{kind}.csv", t, c * 0.5, q)
-(EX / "demo.json").write_text(json.dumps(dict(mode="position", kp=P["kp"], joint="knee", truth=P, unmodeled=UN), indent=1) + "\n")
+    write(EX / f"knee_{kind}.csv", t, c * 0.5, q)
+(EX / "knee.json").write_text(json.dumps(dict(mode="position", kp=P["kp"], joint="knee", truth=P, unmodeled=UN), indent=1) + "\n")
 print("examples written")
+
+# Second example: wheel motor driven by torque (current x Kt), no position loop.
+PW = dict(armature=0.012, damping=0.04, frictionloss=0.18, kp=0.0, kv=0.0, tau_max=1e6, delay=0.004)
+UNW = dict(cog_amp=0.02, cog_n=16, stribeck=0.05)
+for kind, (t, c) in (("train", train_signal(12)), ("heldout", heldout_signal(8, rng))):
+    out = mj.simulate(PW, "torque", t, c * 0.6, UNW)
+    q = np.round((out[:, 1] + rng.normal(0, 2e-4, len(t))) / ENC) * ENC
+    write(EX / f"wheel_{kind}.csv", t, c * 0.6, q)
+(EX / "wheel.json").write_text(json.dumps(dict(mode="torque", joint="wheel", truth=PW, unmodeled=UNW), indent=1) + "\n")

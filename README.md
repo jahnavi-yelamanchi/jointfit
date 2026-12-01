@@ -2,7 +2,11 @@
 
 **Make your MuJoCo joint behave like the real one.** Log a real actuator following a short excitation profile, then drop the CSV into the site. You get the MuJoCo parameters that reproduce it (`armature`, `damping`, `frictionloss`, actuator `kv`, `forcerange` and the command delay), each with an uncertainty and a domain-randomization range. Fitting runs in the browser.
 
-**Live:** `https://<you>.github.io/jointfit/` · click *Load demo* to fit a simulated prototype knee actuator.
+**Try it: https://jahnavi-yelamanchi.github.io/jointfit/**: click **Open** on an example. To try the upload, download a log and its check log, then drop them on the page:
+- Knee actuator, position control (kp 80): [knee_train.csv](examples/knee_train.csv), [knee_heldout.csv](examples/knee_heldout.csv)
+- Wheel motor, torque control: [wheel_train.csv](examples/wheel_train.csv), [wheel_heldout.csv](examples/wheel_heldout.csv)
+
+![jointfit demo](docs/demo.gif)
 
 ## Why
 

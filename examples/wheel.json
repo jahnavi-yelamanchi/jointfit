@@ -1,0 +1,18 @@
+{
+ "mode": "torque",
+ "joint": "wheel",
+ "truth": {
+  "armature": 0.012,
+  "damping": 0.04,
+  "frictionloss": 0.18,
+  "kp": 0.0,
+  "kv": 0.0,
+  "tau_max": 1000000.0,
+  "delay": 0.004
+ },
+ "unmodeled": {
+  "cog_amp": 0.02,
+  "cog_n": 16,
+  "stribeck": 0.05
+ }
+}

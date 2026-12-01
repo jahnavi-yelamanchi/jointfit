@@ -3,81 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>jointfit: fit MuJoCo joint parameters to your actuator logs</title>
-<meta name="description" content="Drop a step/chirp log from a real joint and get MuJoCo armature, damping, frictionloss, actuator gains, torque limit and command delay, with domain-randomization ranges. Runs in your browser.">
+<title>jointfit: make your simulated joint move like the real one</title>
+<meta name="description" content="Drop a log from a real actuator. Get the MuJoCo armature, damping, friction, gains, torque limit and delay that reproduce it, plus domain-randomization ranges. Runs in your browser.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
+<header class="hero">
   <h1>jointfit</h1>
-  <p>Make your MuJoCo joint move like the real one. Drop a log of the actuator following a chirp and some steps. You get <code>armature</code>, <code>damping</code>, <code>frictionloss</code>, drive gains, torque limit and command delay, ready to paste into MJCF, plus domain-randomization ranges for training. Everything runs in your browser and the log is never uploaded.</p>
+  <p class="lede">Make your simulated joint move like the real one.</p>
 </header>
 
-<section class="panel" aria-label="Inputs">
-  <div class="grid">
-    <label class="drop" id="dropTrain"><input type="file" id="trainFile" accept=".csv,.txt"><strong>Training log</strong><span id="trainName">CSV with t, cmd, q</span></label>
-    <label class="drop" id="dropHeld"><input type="file" id="heldFile" accept=".csv,.txt"><strong>Held-out log</strong> <em>(optional)</em><span id="heldName">a different motion, to check the fit</span></label>
-  </div>
-  <div class="opts">
-    <label>Command is
-      <select id="mode"><option value="position">position target (drive runs PD)</option><option value="torque">torque / current × Kt</option></select>
-    </label>
-    <label id="kpWrap">Drive kp <input id="kp" type="number" step="any" min="0" placeholder="Nm/rad" required></label>
-    <label>Link inertia about axis <input id="loadInertia" type="number" step="any" min="0" placeholder="kg·m², 0 if bare rotor"></label>
-    <label>Joint name <input id="joint" value="joint1" size="10"></label>
-  </div>
-  <details>
-    <summary>Compare with the parameters your sim uses now</summary>
-    <div class="opts" id="baseline">
-      <label>armature <input data-k="armature" type="number" step="any"></label>
-      <label>damping <input data-k="damping" type="number" step="any"></label>
-      <label>frictionloss <input data-k="frictionloss" type="number" step="any"></label>
-      <label class="pos">kv <input data-k="kv" type="number" step="any"></label>
-      <label>torque limit <input data-k="tauMax" type="number" step="any"></label>
-      <label>delay ms <input data-k="delay" type="number" step="any"></label>
+<main>
+  <section id="start">
+    <div class="steps">
+      <div class="card">
+        <h2><span class="step-n">1</span>Add a log from the real joint</h2>
+        <label class="drop" id="dropTrain">
+          <input type="file" id="trainFile" accept=".csv,.txt">
+          <span class="drop-icon" aria-hidden="true">↑</span>
+          <strong id="trainLabel">Drop a CSV</strong>
+          <span class="muted" id="trainSub">Columns: time, command, position</span>
+          <small class="muted">Runs in your browser. Nothing is uploaded.</small>
+        </label>
+        <label class="drop slim" id="dropHeld">
+          <input type="file" id="heldFile" accept=".csv,.txt">
+          <span id="heldLabel">+ Add a second, different motion to check the result <span class="muted">(optional)</span></span>
+        </label>
+      </div>
+
+      <div class="card">
+        <h2><span class="step-n">2</span>How is the motor commanded?</h2>
+        <div class="seg" role="group" aria-label="Command type">
+          <button type="button" data-mode="position" aria-pressed="true">Position target</button>
+          <button type="button" data-mode="torque" aria-pressed="false">Torque</button>
+        </div>
+        <div class="field" id="kpField">
+          <label for="kp">Drive stiffness kp</label><input id="kp" type="number" step="any" min="0" placeholder="e.g. 80">
+          <span class="muted small">N·m/rad, from your drive settings</span>
+        </div>
+      </div>
+
+      <div class="go">
+        <button id="fitBtn" class="primary" type="button" disabled>Fit</button>
+        <progress id="prog" max="1" value="0" hidden></progress>
+        <span id="status" role="status"></span>
+      </div>
     </div>
-    <p class="muted">Blank fields use MuJoCo defaults (0, no limit). Shown on the held-out plot.</p>
-  </details>
-  <div class="opts">
-    <button id="fitBtn" class="primary" type="button" disabled>Fit</button>
-    <button id="demo" type="button">Load demo: prototype knee actuator</button>
-    <progress id="prog" max="1" value="0" hidden></progress>
-  </div>
-  <p id="status" role="status"></p>
-</section>
 
-<section id="results" hidden>
-  <h2>Parameters</h2>
-  <div id="stats" class="cards"></div>
-  <ul id="warnings"></ul>
-  <div class="scroll"><table id="ptable"><thead><tr><th>MuJoCo attribute</th><th class="num">Fitted</th><th class="num">±1σ</th><th class="num">Randomize over</th><th class="num demo-only">Demo truth</th></tr></thead><tbody></tbody></table></div>
+    <h2 class="label">Or try an example</h2>
+    <div class="examples">
+      <div class="example">
+        <div><strong>Knee actuator</strong><span class="muted">Position control · kp 80</span></div>
+        <div class="actions"><button type="button" data-example="knee">Open</button><a href="examples/knee_train.csv" download>Log</a><a href="examples/knee_heldout.csv" download>Check log</a></div>
+      </div>
+      <div class="example">
+        <div><strong>Wheel motor</strong><span class="muted">Torque control</span></div>
+        <div class="actions"><button type="button" data-example="wheel">Open</button><a href="examples/wheel_train.csv" download>Log</a><a href="examples/wheel_heldout.csv" download>Check log</a></div>
+      </div>
+    </div>
+    <p class="muted small">Download an example and drop it above to try the upload yourself.</p>
 
-  <h2>Training fit</h2>
-  <p class="muted">0.5 s predictions restarted from the measured state, which is how the fit is scored (see README).</p>
-  <canvas id="plotTrain"></canvas>
-  <canvas id="plotRes" class="short"></canvas>
+    <details class="more">
+      <summary>More options</summary>
+      <div class="row">
+        <label>Link inertia about the axis <input id="loadInertia" type="number" step="any" min="0" placeholder="kg·m²"></label>
+        <label>Joint name <input id="joint" value="joint1"></label>
+      </div>
+      <p class="muted small">Compare against the values your sim uses today (blank = MuJoCo default):</p>
+      <div class="row" id="baseline">
+        <label>armature <input data-k="armature" type="number" step="any"></label>
+        <label>damping <input data-k="damping" type="number" step="any"></label>
+        <label>frictionloss <input data-k="frictionloss" type="number" step="any"></label>
+        <label class="pos">kv <input data-k="kv" type="number" step="any"></label>
+        <label>torque limit <input data-k="tauMax" type="number" step="any"></label>
+        <label>delay (ms) <input data-k="delay" type="number" step="any"></label>
+      </div>
+    </details>
+    <details class="more">
+      <summary>How to record a log</summary>
+      <ol class="muted">
+        <li>Mount the joint with its load; keep gravity off the axis.</li>
+        <li>Command a sweep (0.2–6 Hz), a few big steps, then a slow back-and-forth. The ROS 2 node in the repo does this for you.</li>
+        <li>Save <code>t, cmd, q</code> at 500 Hz or faster. Record a second, different motion to check the fit.</li>
+      </ol>
+    </details>
+  </section>
 
-  <div id="heldWrap" hidden>
-    <h2>Held-out check</h2>
-    <p id="heldStats" class="muted"></p>
-    <canvas id="plotHeld"></canvas>
-  </div>
+  <section id="results" hidden>
+    <div class="toolbar">
+      <span id="fileName" class="muted"></span>
+      <button type="button" id="again">Fit another log</button>
+    </div>
+    <div class="verdict" id="verdict"></div>
+    <div class="tiles" id="tiles"></div>
+    <ul class="notes" id="notes" hidden></ul>
 
-  <h2>Export</h2>
-  <div class="grid">
-    <div><div class="detail-head"><h3>MJCF</h3><button type="button" data-copy="mjcfOut">Copy</button></div><pre id="mjcfOut"></pre></div>
-    <div><div class="detail-head"><h3>Domain randomization</h3><button type="button" data-copy="drOut">Copy</button></div><pre id="drOut"></pre></div>
-  </div>
-</section>
+    <div class="card chart-card">
+      <div class="head">
+        <div class="seg" role="group" aria-label="Which log">
+          <button type="button" data-view="held" aria-pressed="true">Unseen motion</button>
+          <button type="button" data-view="train" aria-pressed="false">Training log</button>
+        </div>
+        <div class="legend-row" id="legend"></div>
+      </div>
+      <canvas id="plot" class="tall" aria-label="Real versus simulated joint position"></canvas>
+    </div>
 
-<section>
-  <h2>Recording a log</h2>
-  <ol class="muted">
-    <li>Mount the actuator with its load and disable gravity compensation, with the axis vertical or the load balanced.</li>
-    <li>Command a chirp (0.2→6 Hz), then large steps that hit the torque limit, then a slow triangle wave. The ROS 2 node in <code>ros2/</code> does this and writes the CSV from <code>/joint_states</code>.</li>
-    <li>Log at ≥ 500 Hz: <code>t</code> (s), <code>cmd</code> (rad or Nm), <code>q</code> (rad). Record a second, different motion for the held-out check.</li>
-  </ol>
-</section>
+    <div class="export">
+      <div class="card">
+        <div class="head"><h2>MuJoCo XML</h2><button type="button" data-copy="mjcfOut">Copy</button></div>
+        <pre id="mjcfOut"></pre>
+      </div>
+      <div class="card">
+        <div class="head"><h2>Randomization ranges</h2><button type="button" data-copy="drOut">Copy</button></div>
+        <p class="muted small">Sample from these during training so the policy tolerates what this log can't pin down.</p>
+        <pre id="drOut"></pre>
+      </div>
+    </div>
+
+    <details class="more">
+      <summary>All numbers</summary>
+      <div class="scroll"><table id="ptable"><thead><tr><th>MuJoCo attribute</th><th class="num">Fitted</th><th class="num">±1σ</th><th class="num">Range</th><th class="num truth">True value</th></tr></thead><tbody></tbody></table></div>
+    </details>
+  </section>
+</main>
 
 <footer id="evalFooter"></footer>
 <script type="module" src="src/app.js"></script>
